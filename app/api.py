@@ -3,6 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+import os
 
 from app.db import (
     compute_file_hash,
@@ -35,10 +38,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Allow our React + Vite frontend (port 5173) to call this FastAPI backend (port 8000)
+
+# Read allowed frontend URLs from an environment variable (comma-separated).
+# Locally it defaults to localhost:5173; on Azure we'll add your Static Web App URL!
+raw_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -122,3 +130,8 @@ def get_invoice_status(job_id: int):
     else:
         row.pop("result_json", None)
     return row
+
+# Serve the built React frontend at "/" when frontend/dist exists (e.g., on Azure!)
+frontend_dist = Path("frontend/dist")
+if frontend_dist.exists():
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")

@@ -1,0 +1,18 @@
+services:
+  backend:
+    # Build using the root Dockerfile (FastAPI)
+    build: .
+    ports:
+      - "8000:8000"
+    # Inject your local .env secrets at runtime (never baked into the image!)
+    env_file:
+      - .env
+
+  frontend:
+    # Build using frontend/Dockerfile (React + Nginx)
+    build: ./frontend
+    ports:
+      - "5173:80"
+    # Start backend before frontend
+    depends_on:
+      - backend

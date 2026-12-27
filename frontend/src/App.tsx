@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import type { InvoiceDetail, InvoiceSummary } from "./types";
 
 // URL where your FastAPI backend is running
-const API_BASE = "http://127.0.0.1:8000";
+// In dev mode (npm run dev), call localhost:8000; on Azure, use the same domain ("")
+const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:8000";
 
 export default function App() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
