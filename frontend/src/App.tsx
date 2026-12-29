@@ -114,7 +114,7 @@ export default function App() {
 
   return (
     <div style={{ maxWidth: 1000, margin: "32px auto", padding: "0 20px" }}>
-      <h1 style={{ marginBottom: 4 }}>Microsoft Foundry Invoice Intake</h1>
+      <h1 style={{ marginBottom: 4 }}>Microsoft Foundry Invoice Intake v2</h1>
       <p style={{ color: "#57606a", marginTop: 0 }}>
         Document Intelligence (F0) → Foundry Portal Agent → Python Math Validation
       </p>
